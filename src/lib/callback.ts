@@ -18,6 +18,7 @@ import { lookup as dnsLookup, type LookupAddress } from 'node:dns';
 import http from 'node:http';
 import https from 'node:https';
 import { APP_REPO, APP_VERSION } from './version';
+import { pluginSlug } from './plugin-slug';
 
 export type CallbackStatus = 'reachable' | 'unreachable' | 'blocked' | 'wrong_answer' | 'refused';
 
@@ -198,7 +199,8 @@ export function pingCallback(url: string, plugin: string, opts: PingOptions = {}
           if (b?.challenge !== challenge) {
             return finish({ status: 'wrong_answer', httpStatus: status, ms, detail: 'challenge not echoed (cached or not the plugin)' });
           }
-          if (b.plugin !== plugin) {
+          // Older plugin versions answer with their repository name in its own case or a legacy name.
+          if (typeof b.plugin !== 'string' || pluginSlug(b.plugin) !== pluginSlug(plugin)) {
             return finish({ status: 'wrong_answer', httpStatus: status, ms, detail: `answered as ${String(b.plugin).slice(0, 100)}` });
           }
           return finish({ status: 'reachable', httpStatus: status, ms, detail: null });

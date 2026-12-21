@@ -34,21 +34,21 @@ if (process.argv.includes('--ping-hosts')) {
 const BASE = (process.env.COMMANDO_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
 const OUT = new URL('../docs/images/', import.meta.url);
 
-// Stand-in for the GitHub releases API: the latest release per repository.
+// Stand-in for the GitHub releases API: the latest release per repository (GitHub ignores the case).
 const RELEASES = {
-  'Wordpress-Polylang-Supertext-Translation': '2.1.0',
-  'Typo3-Supertext-Translation': '0.4.0',
-  'Magento-Supertext-Translation': '0.3.0',
-  'Strapi-Supertext-Translation': '0.2.0',
-  'Contao-Supertext-Translation': '0.3.1',
+  'wordpress-polylang-supertext-translation': '2.1.0',
+  'typo3-supertext-translation': '0.4.0',
+  'magento-supertext-translation': '0.3.0',
+  'strapi-supertext-translation': '0.2.0',
+  'contao-supertext-translation': '0.3.1',
 };
 const PROXY_USAGE = {
   schema: 1,
   generatedAt: new Date().toISOString(),
   integrations: [
     { tenant: 'a1'.repeat(32), tenantLabel: 'Alpenblick Hotels AG', plugin: 'supertext-wordpress-polylang', pluginVersion: '2.1.0', sdk: 'php', keyChecks: 3, uploads: 128, memoryAnswers: 74, firstSeenAt: new Date(Date.now() - 9 * 86400e3).toISOString(), lastSeenAt: new Date(Date.now() - 12 * 60e3).toISOString() },
-    { tenant: 'b2'.repeat(32), tenantLabel: 'Bergbahnen Muster', plugin: 'Typo3-Supertext-Translation', pluginVersion: '0.3.0', sdk: 'php', keyChecks: 1, uploads: 41, memoryAnswers: 9, firstSeenAt: new Date(Date.now() - 4 * 86400e3).toISOString(), lastSeenAt: new Date(Date.now() - 3 * 3600e3).toISOString() },
-    { tenant: 'c3'.repeat(32), tenantLabel: '', plugin: 'Strapi-Supertext-Translation', pluginVersion: '0.2.0', sdk: 'typescript', keyChecks: 2, uploads: 6, memoryAnswers: 0, firstSeenAt: new Date(Date.now() - 86400e3).toISOString(), lastSeenAt: new Date(Date.now() - 86400e3 + 600e3).toISOString() },
+    { tenant: 'b2'.repeat(32), tenantLabel: 'Bergbahnen Muster', plugin: 'typo3-supertext-translation', pluginVersion: '0.3.0', sdk: 'php', keyChecks: 1, uploads: 41, memoryAnswers: 9, firstSeenAt: new Date(Date.now() - 4 * 86400e3).toISOString(), lastSeenAt: new Date(Date.now() - 3 * 3600e3).toISOString() },
+    { tenant: 'c3'.repeat(32), tenantLabel: '', plugin: 'strapi-supertext-translation', pluginVersion: '0.2.0', sdk: 'typescript', keyChecks: 2, uploads: 6, memoryAnswers: 0, firstSeenAt: new Date(Date.now() - 86400e3).toISOString(), lastSeenAt: new Date(Date.now() - 86400e3 + 600e3).toISOString() },
   ],
 };
 
@@ -68,7 +68,7 @@ const standIn = http
         res.writeHead(200, { 'Content-Type': 'text/html' }); // a maintenance page in front of the shop
         return res.end('<html><body>We are back soon.</body></html>');
       }
-      const plugin = host.startsWith('www.alpenblick') ? 'supertext-wordpress-polylang' : 'Typo3-Supertext-Translation';
+      const plugin = host.startsWith('www.alpenblick') ? 'supertext-wordpress-polylang' : 'typo3-supertext-translation';
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       return res.end(JSON.stringify({ ok: true, plugin, challenge: u.searchParams.get('challenge') }));
     }
@@ -79,7 +79,7 @@ const standIn = http
       return res.end(JSON.stringify(ok ? PROXY_USAGE : { error: 'unauthorized' }));
     }
     const m = req.url?.match(/^\/repos\/[^/]+\/([^/]+)\/releases/);
-    const v = m && RELEASES[decodeURIComponent(m[1])];
+    const v = m && RELEASES[decodeURIComponent(m[1]).toLowerCase()];
     res.writeHead(v ? 200 : 404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(v ? [{ tag_name: `v${v}`, draft: false }] : { message: 'Not Found' }));
   })
@@ -180,11 +180,11 @@ const samples = [
     ],
   }),
   { event: 'settings_saved', site_url: 'https://staging.alpenblick-hotels.example.ch', plugin: { name: 'supertext-wordpress-polylang', version: '2.0.0' }, system: { name: 'WordPress', version: '6.8.3' }, runtime: { name: 'PHP', version: '8.2.20' }, api_key_configured: true, ...check('unreachable', 6), ...ping('http://staging.alpenblick-hotels.example.ch/wp-json/supertext/v1/ping') },
-  { event: 'upgraded', site_url: 'https://www.bergbahnen-muster.example.ch/', plugin: { name: 'Typo3-Supertext-Translation', version: '0.3.0' }, system: { name: 'TYPO3', version: '13.4.2' }, runtime: { name: 'PHP', version: '8.3.12' }, sdk_version: '0.2.0', api_key_configured: true, ...check('ok', 5, { http_status: 200 }), ...ping('http://www.bergbahnen-muster.example.ch/?eID=supertext_ping') },
-  { event: 'installed', site_url: 'https://shop.velo-beispiel.example.com/de/', plugin: { name: 'Magento-Supertext-Translation', version: '0.3.0' }, system: { name: 'Magento', version: '2.4.8' }, runtime: { name: 'PHP', version: '8.4.1' }, api_key_configured: false, ...check('missing', 4), ...ping('http://shop.velo-beispiel.example.com/supertext/ping') },
-  { event: 'settings_saved', site_url: 'https://cms.uhrenmanufaktur.example.org', plugin: { name: 'Strapi-Supertext-Translation', version: '0.2.0' }, system: { name: 'Strapi', version: '5.12.0' }, runtime: { name: 'Node.js', version: '22.11.0' }, sdk_version: '0.3.0', api_key_configured: true },
-  { event: 'settings_saved', site_url: 'https://www.kanton-musterland.example.ch/', plugin: { name: 'Contao-Supertext-Translation', version: '0.2.0' }, system: { name: 'Contao', version: '5.7.1' }, runtime: { name: 'PHP', version: '8.3.12' }, sdk_version: '0.2.0', api_key_configured: true, ...check('ok', 3, { http_status: 200 }), ...ping('http://www.kanton-musterland.example.ch/supertext/ping') },
-  { event: 'api_key_check', site_url: 'https://www.kanton-musterland.example.ch/', plugin: { name: 'Contao-Supertext-Translation', version: '0.2.0' }, system: { name: 'Contao', version: '5.7.1' }, runtime: { name: 'PHP', version: '8.3.12' }, sdk_version: '0.2.0', api_key_configured: true, ...check('invalid', 1, { http_status: 403, error_code: 'API_KEY_REVOKED' }), ...ping('http://www.kanton-musterland.example.ch/supertext/ping') },
+  { event: 'upgraded', site_url: 'https://www.bergbahnen-muster.example.ch/', plugin: { name: 'typo3-supertext-translation', version: '0.3.0' }, system: { name: 'TYPO3', version: '13.4.2' }, runtime: { name: 'PHP', version: '8.3.12' }, sdk_version: '0.2.0', api_key_configured: true, ...check('ok', 5, { http_status: 200 }), ...ping('http://www.bergbahnen-muster.example.ch/?eID=supertext_ping') },
+  { event: 'installed', site_url: 'https://shop.velo-beispiel.example.com/de/', plugin: { name: 'magento-supertext-translation', version: '0.3.0' }, system: { name: 'Magento', version: '2.4.8' }, runtime: { name: 'PHP', version: '8.4.1' }, api_key_configured: false, ...check('missing', 4), ...ping('http://shop.velo-beispiel.example.com/supertext/ping') },
+  { event: 'settings_saved', site_url: 'https://cms.uhrenmanufaktur.example.org', plugin: { name: 'strapi-supertext-translation', version: '0.2.0' }, system: { name: 'Strapi', version: '5.12.0' }, runtime: { name: 'Node.js', version: '22.11.0' }, sdk_version: '0.3.0', api_key_configured: true },
+  { event: 'settings_saved', site_url: 'https://www.kanton-musterland.example.ch/', plugin: { name: 'contao-supertext-translation', version: '0.2.0' }, system: { name: 'Contao', version: '5.7.1' }, runtime: { name: 'PHP', version: '8.3.12' }, sdk_version: '0.2.0', api_key_configured: true, ...check('ok', 3, { http_status: 200 }), ...ping('http://www.kanton-musterland.example.ch/supertext/ping') },
+  { event: 'api_key_check', site_url: 'https://www.kanton-musterland.example.ch/', plugin: { name: 'contao-supertext-translation', version: '0.2.0' }, system: { name: 'Contao', version: '5.7.1' }, runtime: { name: 'PHP', version: '8.3.12' }, sdk_version: '0.2.0', api_key_configured: true, ...check('invalid', 1, { http_status: 403, error_code: 'API_KEY_REVOKED' }), ...ping('http://www.kanton-musterland.example.ch/supertext/ping') },
 ];
 for (const s of samples) await report(s);
 

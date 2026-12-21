@@ -7,6 +7,7 @@
  *   COMMANDO_PROXY_URL    the proxy's base URL, e.g. https://review-proxy.up.railway.app
  *   COMMANDO_PROXY_TOKEN  the same value as REVIEW_USAGE_TOKEN on the proxy
  */
+import { pluginSlug } from './plugin-slug';
 const TTL_MS = 60 * 1000;
 const MAX_BYTES = 2_000_000;
 
@@ -50,7 +51,7 @@ export function parseUsage(body: unknown): { generatedAt: string; integrations: 
     const entry = {
       tenant: str(r.tenant, 64),
       tenantLabel: str(r.tenantLabel, 200),
-      plugin: str(r.plugin, 100),
+      plugin: ((p) => (p ? pluginSlug(p) : p))(str(r.plugin, 100)),
       pluginVersion: str(r.pluginVersion, 40),
       sdk: str(r.sdk, 20),
       keyChecks: count(r.keyChecks),

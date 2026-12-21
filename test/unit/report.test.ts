@@ -25,7 +25,7 @@ describe('parseReport (spec/report-examples.json)', () => {
         event: 'settings_saved',
         siteUrl: 'https://www.example.ch',
         local: false,
-        plugin: 'Typo3-Supertext-Translation',
+        plugin: 'typo3-supertext-translation',
         pluginVersion: '0.4.0',
         system: 'TYPO3',
         systemVersion: '13.4.2',

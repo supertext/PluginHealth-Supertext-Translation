@@ -4,6 +4,7 @@ import { currentUser } from '@/lib/session';
 import Landing from '@/components/landing';
 import { listClients, listInstallations, listPlugins } from '@/lib/db';
 import { latestReleases, repoUrl } from '@/lib/releases';
+import { pluginLabel } from '@/lib/plugin-slug';
 import { versionStatus } from '@/lib/semver';
 import { CallbackStatus, EVENT_LABEL, KeyStatus, NameVersion, PluginVersion, ago, formatDate, TestBadge } from '@/components/ui';
 
@@ -174,7 +175,7 @@ export default async function InstallationsPage({ searchParams }: { searchParams
                   </td>
                   <td>
                     <a className="link" href={repoUrl(i.plugin)} target="_blank" rel="noopener" title={i.plugin}>
-                      {i.plugin.replace(/-Supertext-Translation$/, '')}
+                      {pluginLabel(i.plugin)}
                     </a>
                   </td>
                   <td className="stack">

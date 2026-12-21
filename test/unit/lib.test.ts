@@ -1,3 +1,4 @@
+import { pluginLabel, pluginSlug } from '../../src/lib/plugin-slug';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { compareVersions, isDevBuild, versionStatus } from '../../src/lib/semver';
 import { createSession, readSession, verifySession } from '../../src/lib/auth';
@@ -127,17 +128,31 @@ describe('latestRelease', () => {
 
   it('builds release links only for X.Y.Z versions', () => {
     expect(releaseUrl('Typo3-Supertext-Translation', '0.4.0')).toBe(
-      'https://github.com/supertext/Typo3-Supertext-Translation/releases/tag/v0.4.0',
+      'https://github.com/supertext/typo3-supertext-translation/releases/tag/v0.4.0',
     );
     expect(releaseUrl('X', 'dev-main')).toBeNull();
   });
 });
 
 describe('repoUrl', () => {
-  it('knows the WordPress plugin under its repository name', () => {
-    expect(repoUrl('supertext-wordpress-polylang')).toBe('https://github.com/supertext/Wordpress-Polylang-Supertext-Translation');
-    expect(repoUrl('supertext-wordpress-wpml')).toBe('https://github.com/supertext/Wordpress-WPML-Supertext-Translation');
-    expect(releaseUrl('supertext-wordpress-polylang', '0.14.0')).toBe('https://github.com/supertext/Wordpress-Polylang-Supertext-Translation/releases/tag/v0.14.0');
+  it('links the repository of the slug, also for the old WordPress plugin names', () => {
+    expect(repoUrl('craftcms-supertext-translation')).toBe('https://github.com/supertext/craftcms-supertext-translation');
+    expect(repoUrl('supertext-wordpress-polylang')).toBe('https://github.com/supertext/wordpress-polylang-supertext-translation');
+    expect(repoUrl('supertext-wordpress-wpml')).toBe('https://github.com/supertext/wordpress-wpml-supertext-translation');
+    expect(releaseUrl('supertext-wordpress-polylang', '0.14.0')).toBe('https://github.com/supertext/wordpress-polylang-supertext-translation/releases/tag/v0.14.0');
+  });
+});
+
+describe('pluginSlug', () => {
+  it('is the repository name in lower case; old names map to the slug', () => {
+    expect(pluginSlug('CraftCms-Supertext-Translation')).toBe('craftcms-supertext-translation');
+    expect(pluginSlug('Drupal-Supertext-Translation-v2')).toBe('drupal-supertext-translation-v2');
+    expect(pluginSlug('wix-supertext-translation')).toBe('wix-supertext-translation');
+    expect(pluginSlug('supertext-wordpress-polylang')).toBe('wordpress-polylang-supertext-translation');
+    expect(pluginSlug('supertext-wordpress-wpml')).toBe('wordpress-wpml-supertext-translation');
+    expect(pluginLabel('CraftCms-Supertext-Translation')).toBe('craftcms');
+    expect(pluginLabel('drupal-supertext-translation-v2')).toBe('drupal-v2');
+    expect(pluginLabel('supertext-wordpress-wpml')).toBe('wordpress-wpml');
   });
 });
 

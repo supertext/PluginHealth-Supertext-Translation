@@ -1,3 +1,4 @@
+import { pluginSlug } from './plugin-slug';
 import { normalizeSiteUrl } from './site-url';
 
 /** A validated version report (spec/report-v1.schema.json). */
@@ -256,7 +257,7 @@ export function parseReport(body: unknown, now = Date.now()): ParseResult {
       event,
       siteUrl: site.url,
       local: site.local,
-      plugin: pluginName,
+      plugin: pluginSlug(pluginName),
       pluginVersion,
       system: systemName,
       systemVersion: text(system.version, 50),

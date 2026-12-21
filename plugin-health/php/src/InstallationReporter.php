@@ -85,7 +85,7 @@ final class InstallationReporter
     /**
      * @param bool                     $enabled        the "Send version information to Supertext" setting combined with the environment: see reportsEnabled()
      * @param string                   $siteUrl        base URL of the installation, as the system knows it
-     * @param string                   $pluginName     the plugin's GitHub repository name, e.g. "Contao-Supertext-Translation"
+     * @param string                   $pluginName     the plugin's slug: its GitHub repository name in lower case, e.g. "contao-supertext-translation"
      * @param string                   $pluginVersion  from the plugin's official version source
      * @param string                   $systemName     the CMS, PIM, shop or application, in its own spelling
      * @param KeyChecker               $keyChecker     the bundled SDK's key check: see KeyChecker and CallableKeyChecker

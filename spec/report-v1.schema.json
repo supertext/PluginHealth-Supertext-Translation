@@ -23,7 +23,7 @@
       "type": "object",
       "required": ["name", "version"],
       "properties": {
-        "name": { "description": "The plugin's GitHub repository name, e.g. Typo3-Supertext-Translation.", "type": "string", "pattern": "^[A-Za-z0-9._-]{1,100}$" },
+        "name": { "description": "The plugin's slug: its GitHub repository name in lower case, e.g. typo3-supertext-translation. The center stores every name as the slug (lower case; the old WordPress names supertext-wordpress-polylang and supertext-wordpress-wpml map to their repositories), so older plugins that send the repository name in its own case still fit.", "type": "string", "pattern": "^[A-Za-z0-9._-]{1,100}$" },
         "version": { "description": "The version from the plugin's official version source (see plugin-conventions → Releases).", "type": "string", "maxLength": 50 }
       }
     },

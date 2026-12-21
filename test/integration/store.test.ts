@@ -62,7 +62,7 @@ describe('report endpoint and store', () => {
     const [i] = await store.listInstallations();
     expect(i).toMatchObject({
       site_url: 'https://www.kunde.ch',
-      plugin: 'supertext-wordpress-polylang',
+      plugin: 'wordpress-polylang-supertext-translation', // the old WordPress name, stored as the slug
       plugin_version: '2.0.0',
       system_version: '6.8.3',
       last_event: 'installed',
@@ -93,7 +93,7 @@ describe('report endpoint and store', () => {
   it('keeps the same URL with another plugin as a separate installation', async () => {
     await post({ ...base, plugin: { name: 'Typo3-Supertext-Translation', version: '0.4.0' }, system: { name: 'TYPO3' } });
     expect(await store.listInstallations()).toHaveLength(2);
-    expect(await store.listPlugins()).toEqual(['supertext-wordpress-polylang', 'Typo3-Supertext-Translation']);
+    expect(await store.listPlugins()).toEqual(['typo3-supertext-translation', 'wordpress-polylang-supertext-translation']);
   });
 
   it('hides local hosts unless asked', async () => {
@@ -420,7 +420,7 @@ describe('report endpoint and store', () => {
   });
 
   it('maps installations to clients by hand', async () => {
-    const [i] = await store.listInstallations({ q: 'kunde', plugin: 'supertext-wordpress-polylang' });
+    const [i] = await store.listInstallations({ q: 'kunde', plugin: 'wordpress-polylang-supertext-translation' });
     const id = await store.ensureClient('Kunde AG');
     expect(await store.ensureClient('kunde ag')).toBe(id); // same client, case-insensitive
     await store.updateInstallation(i.id, id, 'Production');
@@ -438,7 +438,7 @@ describe('report endpoint and store', () => {
   it('deleting a client unmaps its installations; deleting an installation removes its history', async () => {
     const [c] = await store.listClients();
     await store.deleteClient(c.id);
-    const [i] = await store.listInstallations({ q: 'kunde', plugin: 'supertext-wordpress-polylang' });
+    const [i] = await store.listInstallations({ q: 'kunde', plugin: 'wordpress-polylang-supertext-translation' });
     expect(i.client_id).toBeNull();
     await store.deleteInstallation(i.id);
     expect(await store.getInstallation(i.id)).toBeNull();
@@ -478,8 +478,8 @@ describe('statistics API', () => {
     const body = await res.json();
     const all = await store.listInstallations();
     expect(body.totals.installations).toBe(all.length);
-    const typo3 = all.filter((i) => i.plugin === 'Typo3-Supertext-Translation').length;
-    expect(body.plugins.find((p: { plugin: string }) => p.plugin === 'Typo3-Supertext-Translation')).toMatchObject({ installations: typo3 });
+    const typo3 = all.filter((i) => i.plugin === 'typo3-supertext-translation').length;
+    expect(body.plugins.find((p: { plugin: string }) => p.plugin === 'typo3-supertext-translation')).toMatchObject({ installations: typo3 });
     expect(JSON.stringify(body)).not.toContain('kunde.ch');
     const deCh = all.filter((i) => i.languages?.some((l) => l.supertext === 'de-CH')).length;
     expect(deCh).toBeGreaterThan(0);

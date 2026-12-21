@@ -33,6 +33,7 @@ The dashboard was called *Commando Center* until November 2026. Technical names 
 | `src/lib/callback.ts` | The callback ping: URL check, address blocklist, the request itself |
 | `src/lib/pinger.ts` | When to ping (throttle, re-ping), stores the result |
 | `src/lib/releases.ts`, `semver.ts` | Latest GitHub release per plugin and version comparison |
+| `src/lib/plugin-slug.ts` | The plugin slug every reported name is stored under (repository name in lower case; old WordPress names) and the short label for lists |
 | `src/lib/proxy-usage.ts`, `src/app/proxy/page.tsx` | *Translation proxy* tab: which plugins use the translation proxy (see below) |
 | `spec/` | Protocol schema and test vectors, shared with Plugin Health |
 | `plugin-health/` | **Supertext Plugin Health**, the plugin side of the protocol in TypeScript, PHP, Python, .NET and Java (see below) |
@@ -62,7 +63,7 @@ Content-Type: application/json
   "schema": 1,
   "event": "upgraded",
   "site_url": "https://www.example.ch/",
-  "plugin": { "name": "supertext-wordpress-polylang", "version": "2.1.0" },
+  "plugin": { "name": "wordpress-polylang-supertext-translation", "version": "2.1.0" },
   "system": { "name": "WordPress", "version": "6.9.0" },
   "runtime": { "name": "PHP", "version": "8.3.12" },
   "sdk_version": "0.3.0",
@@ -77,7 +78,7 @@ Content-Type: application/json
 | `schema` | yes | `1` |
 | `event` | yes | `installed` (first report of an installation), `settings_saved`, `upgraded` (plugin, system or runtime version changed since the last report), `api_key_check` (the key check result changed outside a settings save, see *The API key check*), `check` (sent by a command or test), `extensions` (an administrator sent the list of installed plugins, see *Installed plugins*), `languages` (an administrator sent the language mapping, see *Language mapping*). Lower case and `_`, at most 40 characters; other values are stored as given. |
 | `site_url` | yes | The base URL of the installation, as the system knows it (WordPress `home_url()`, TYPO3 site base, Magento base URL of the default store, the shop domain for Shopify, …). Absolute `http`/`https`. |
-| `plugin.name` | yes | The plugin's GitHub repository name (`Typo3-Supertext-Translation`). The dashboard reads the latest release from `github.com/Supertext/<name>`. |
+| `plugin.name` | yes | The plugin's **slug**: its GitHub repository name in lower case (`typo3-supertext-translation`), the identifier the rest of Supertext uses too (the admin plane's Integrations, the catalogue sent to platform-api; list in `integrations-demo-assets` → `DEMOS.md`). The dashboard stores every name as the slug (`src/lib/plugin-slug.ts`: lower case, and the old WordPress names `supertext-wordpress-polylang` / `supertext-wordpress-wpml` map to their repositories), so plugin versions that still send the repository name in its own case land on the same installation, and it reads the latest release from `github.com/Supertext/<slug>`. The ping answer's `plugin` is compared the same way. |
 | `plugin.version` | yes | From the plugin's official version source (see the conventions → *Releases*), never a second hardcoded copy. |
 | `system.name`, `system.version` | name yes | The CMS, PIM, shop or application: `WordPress`, `TYPO3`, `Magento`, `Shopify`, … Use the system's own spelling. |
 | `runtime.name`, `runtime.version` | no | `PHP`, `Node.js`, `Python`, `.NET`, `Java` and the full version. |
@@ -215,7 +216,7 @@ So that Supertext can later call installations back (e.g. "translation ready"), 
 
 - A public route that needs no login, no session and no CSRF token, excluded from the CMS's page cache, answering only `GET`. Suggested paths: WordPress `/wp-json/supertext/v1/ping`, TYPO3 an eID or middleware path, Joomla `index.php?option=com_ajax&plugin=supertext&format=json`, Magento `/rest/V1/supertext/ping`, Node CMSs `/supertext/ping` under their API prefix. The plugin sends the full URL in `callback.url`, built from the site's own base URL.
 - Request: `GET <url>?challenge=<c>` (or `&challenge=` when the URL already has a query). `c` matches `^[A-Za-z0-9_-]{16,64}$`; anything else gets HTTP 400 `{"ok":false}`, so nothing a caller sends is reflected.
-- Answer: HTTP 200, `Content-Type: application/json`, `Cache-Control: no-store`, body `{"ok":true,"plugin":"<repo name>","challenge":"<c>"}`. Nothing else: no versions, no settings, no data. The answer is the same for everyone; there is nothing to protect.
+- Answer: HTTP 200, `Content-Type: application/json`, `Cache-Control: no-store`, body `{"ok":true,"plugin":"<slug>","challenge":"<c>"}` (the dashboard compares the slug, so older versions answering the repository name in its own case still pass). Nothing else: no versions, no settings, no data. The answer is the same for everyone; there is nothing to protect.
 - Only while version reporting is on. With reporting off: HTTP 404 and no `callback` in reports.
 - Hosted apps (Shopify, Wix) and plugins without a server part (the design-file scripts) send no `callback`.
 - `spec/callback-vectors.json` → `endpoint` has the cases Plugin Health's `pingResponse()` tests run.
@@ -280,7 +281,7 @@ curl -H "Authorization: Bearer $COMMANDO_STATS_TOKEN" https://pluginhealth.super
   "totals": { "installations": 42, "active": 37, "up_to_date": 30, "outdated": 9, "api_key_problem": 2, "unreachable": 3, "with_client": 25, "plugins": 12, "extensions": { "...": "as per plugin" }, "languages": { "...": "as per plugin" }, "growth": [{ "month": "2026-10", "new": 30, "total": 30 }, { "month": "2026-11", "new": 12, "total": 42 }] },
   "plugins": [
     {
-      "plugin": "Strapi-Supertext-Translation",
+      "plugin": "strapi-supertext-translation",
       "latest_release": "0.5.0",
       "installations": 3, "active": 2, "up_to_date": 2, "outdated": 1, "api_key_problem": 1, "unreachable": 1, "with_client": 1,
       "versions": [{ "value": "0.5.0", "installations": 2 }, { "value": "0.4.0", "installations": 1 }],
@@ -368,7 +369,7 @@ Send a report by hand:
 
 ```bash
 curl -i -H 'Content-Type: application/json' \
-  -d '{"schema":1,"event":"check","site_url":"https://www.example.ch","plugin":{"name":"Typo3-Supertext-Translation","version":"0.4.0"},"system":{"name":"TYPO3","version":"13.4.2"}}' \
+  -d '{"schema":1,"event":"check","site_url":"https://www.example.ch","plugin":{"name":"typo3-supertext-translation","version":"0.4.0"},"system":{"name":"TYPO3","version":"13.4.2"}}' \
   http://localhost:3000/api/v1/report
 ```
 

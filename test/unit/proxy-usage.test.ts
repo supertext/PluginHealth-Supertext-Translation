@@ -45,7 +45,7 @@ describe('proxy usage', () => {
       return new Response(JSON.stringify({ schema: 1, generatedAt: entry.lastSeenAt, integrations: [entry] }));
     }) as unknown as typeof fetch;
     const r = await proxyUsage(ok, 1000);
-    expect(r).toMatchObject({ status: 'ok', integrations: [entry] });
+    expect(r).toMatchObject({ status: 'ok', integrations: [{ ...entry, plugin: 'typo3-supertext-translation' }] }); // stored as the slug
     expect(calls[0]![0]).toBe('https://proxy.example/api/usage');
     expect((calls[0]![1].headers as Record<string, string>).Authorization).toBe('Bearer secret-token');
     await proxyUsage(ok, 2000);

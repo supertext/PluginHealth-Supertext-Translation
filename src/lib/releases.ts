@@ -3,21 +3,17 @@
  * The plugins publish 0.x versions as pre-releases, so /releases/latest (which skips them)
  * isn't enough: take the newest non-draft release from the list. Cached in memory.
  */
+import { pluginSlug } from './plugin-slug';
+
 const TTL_MS = 24 * 60 * 60 * 1000;
 const FAIL_TTL_MS = 10 * 60 * 1000;
 const cache = new Map<string, { at: number; ttl: number; version: string | null }>();
 
 export const GITHUB_OWNER = process.env.GITHUB_OWNER || 'supertext';
 
-/** Plugins whose repository isn't named like the plugin name they report. */
-const REPOSITORIES: Record<string, string> = {
-  'supertext-wordpress-polylang': 'Wordpress-Polylang-Supertext-Translation',
-  'supertext-wordpress-wpml': 'Wordpress-WPML-Supertext-Translation',
-};
-
-/** The GitHub repository of a reported plugin name. */
+/** The GitHub repository of a reported plugin name: its slug (GitHub ignores the case). */
 export function repoName(plugin: string): string {
-  return REPOSITORIES[plugin] ?? plugin;
+  return pluginSlug(plugin);
 }
 const GITHUB_API = (process.env.GITHUB_API_URL || 'https://api.github.com').replace(/\/+$/, '');
 

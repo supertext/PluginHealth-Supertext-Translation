@@ -28,6 +28,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Changed
 
+- **Plugin slugs:** installations are stored and shown under the plugin's slug, its GitHub repository name in lower case (`craftcms-supertext-translation`), the identifier the admin plane and platform-api use too. Names from older plugin versions (`CraftCms-Supertext-Translation`, the WordPress plugins' `supertext-wordpress-polylang` and `supertext-wordpress-wpml`) are normalized on arrival, in the ping answer and in the proxy usage, so they stay on the same installation. Migration 009 renames the stored installations and merges a site that was stored under two spellings (newest row kept, all reports and pings, earliest first report, client and notes). The statistics API's `plugin` is the slug.
 - The installation page labels the plugin's full name **Plugin / slug** (the name used in reports and the statistics API); the lists show the full name on hover.
 - **Repository renamed** to https://github.com/Supertext/PluginHealth-Supertext-Translation (was `Commando-Center-Supertext-Translation`): links in the dashboard, the docs, `security.txt` and the Plugin Health library's package metadata point to the new name.
 - The latest release of each plugin is looked up on GitHub once a day instead of once an hour (a redeploy clears the cache).

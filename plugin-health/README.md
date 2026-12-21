@@ -29,7 +29,7 @@ import { InstallationReporter, reportsEnabled, reporterState, pingResponse } fro
 const reporter = new InstallationReporter({
   enabled: reportsEnabled(settings.versionReports),       // setting (default on) + SUPERTEXT_VERSION_REPORTS
   siteUrl: 'https://www.example.ch',                       // the site's base URL as the system knows it
-  plugin: { name: 'Directus-Supertext-Translation', version: PLUGIN_VERSION },
+  plugin: { name: 'directus-supertext-translation', version: PLUGIN_VERSION }, // the slug: repository name in lower case
   system: { name: 'Directus', version: directusVersion },
   sdkVersion: SDK_VERSION,
   callbackUrl: 'https://www.example.ch/supertext/ping',    // null for hosted apps
@@ -69,7 +69,7 @@ const langs = await reporter.sendLanguages(reporterState(stored), [
 store(langs.state)
 
 // The public ping endpoint (GET, no login, not cached):
-const p = pingResponse(query.challenge, { plugin: 'Directus-Supertext-Translation', enabled: reporter.enabled })
+const p = pingResponse(query.challenge, { plugin: 'directus-supertext-translation', enabled: reporter.enabled })
 // → answer with p.status, p.headers and p.body as they are
 ```
 
